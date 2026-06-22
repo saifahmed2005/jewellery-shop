@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRISMA — Rare Jewels Exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --obsidian: #0A0A0F;
+    --deep-navy: #0F0F1A;
+    --gold: #C9A84C;
+    --gold-light: #E2C97E;
+    --gold-dim: #7A6330;
+    --champagne: #F5EDD6;
+    --ivory: #FAF7F2;
+    --smoke: #8A8A9A;
+    --smoke-light: #B0B0C0;
+    --card-bg: #13131F;
+    --border: rgba(201,168,76,0.18);
+    --border-subtle: rgba(255,255,255,0.06);
+    --ruby: #C0392B;
+    --emerald: #1E8449;
+    --sapphire: #1A5276;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--champagne);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 68px;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 300; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .logo-gem {
+    width: 18px; height: 18px;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--smoke-light); text-decoration: none;
+    font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .btn-outline {
+    padding: 8px 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--champagne);
+    font-family: 'Inter', sans-serif; font-size: 13px;
+    letter-spacing: 0.08em; cursor: pointer;
+    transition: all 0.2s; border-radius: 1px;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold {
+    padding: 8px 22px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border: none; color: var(--obsidian);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.08em; cursor: pointer;
+    transition: all 0.2s; border-radius: 1px;
+  }
+  .btn-gold:hover { background: linear-gradient(135deg, var(--gold-light), var(--gold)); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 68px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  #page-home .hero {
+    position: relative; overflow: hidden;
+    min-height: calc(100vh - 68px);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 30% 40% at 80% 60%, rgba(192,57,43,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 20% 70%, rgba(26,82,118,0.06) 0%, transparent 60%);
+  }
+  /* Floating gem particles */
+  .particles { position: absolute; inset: 0; pointer-events: none; }
+  .particle {
+    position: absolute;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    opacity: 0.15;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.08; }
+    100% { transform: translateY(-20px) rotate(720deg); opacity: 0; }
+  }
+
+  /* Central faceted gem SVG */
+  .hero-gem-wrap {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    width: 420px; height: 420px;
+    opacity: 0.12;
+    animation: gem-pulse 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes gem-pulse {
+    0%, 100% { opacity: 0.12; transform: translate(-50%, -60%) scale(1); }
+    50% { opacity: 0.18; transform: translate(-50%, -60%) scale(1.04); }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 700px; padding: 0 32px; }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 28px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; display: block; height: 1px; width: 48px;
+    background: var(--gold-dim);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 88px);
+    font-weight: 300; line-height: 0.95;
+    color: var(--ivory); margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-sub {
+    font-size: 15px; color: var(--smoke-light);
+    font-weight: 300; max-width: 480px; margin: 0 auto 40px;
+    line-height: 1.8;
+  }
+  .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border: none; color: var(--obsidian);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s; border-radius: 1px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(201,168,76,0.3); }
+  .btn-secondary {
+    padding: 14px 36px;
+    background: transparent; border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    font-family: 'Inter', sans-serif; font-size: 13px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s; border-radius: 1px;
+  }
+  .btn-secondary:hover { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+
+  /* Stats bar */
+  .hero-stats {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+  }
+  .stat-item {
+    padding: 24px 32px; border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 600; color: var(--gold);
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px; color: var(--smoke); letter-spacing: 0.2em;
+    text-transform: uppercase; margin-top: 2px;
+  }
+
+  /* ── SECTION SHARED ── */
+  .section { padding: 96px 48px; }
+  .section-header { margin-bottom: 56px; }
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 48px); font-weight: 300;
+    color: var(--ivory); line-height: 1.1;
+  }
+  .section-sub { color: var(--smoke-light); font-size: 15px; margin-top: 12px; }
+  .divider { height: 1px; background: var(--border-subtle); margin: 0 48px; }
+
+  /* ── JEWELRY GRID ── */
+  .jewelry-filters {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px;
+  }
+  .filter-btn {
+    padding: 7px 20px; border: 1px solid var(--border-subtle);
+    background: transparent; color: var(--smoke);
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s; border-radius: 1px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(201,168,76,0.06);
+  }
+  .jewelry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .jewelry-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .jewelry-card:hover {
+    border-color: var(--border);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.5);
+  }
+  .card-gem-preview {
+    height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .gem-svg { transition: transform 0.4s; }
+  .jewelry-card:hover .gem-svg { transform: rotate(15deg) scale(1.08); }
+  .card-badge {
+    position: absolute; top: 16px; right: 16px;
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    border-radius: 1px;
+  }
+  .badge-rare { background: rgba(201,168,76,0.2); color: var(--gold); border: 1px solid var(--gold-dim); }
+  .badge-new { background: rgba(30,132,73,0.2); color: #58D68D; border: 1px solid rgba(30,132,73,0.4); }
+  .badge-auction { background: rgba(192,57,43,0.2); color: #E74C3C; border: 1px solid rgba(192,57,43,0.4); }
+  .card-body { padding: 20px 24px 24px; }
+  .card-origin {
+    font-size: 11px; color: var(--gold-dim); letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 400; color: var(--ivory); margin-bottom: 4px;
+  }
+  .card-spec { font-size: 12px; color: var(--smoke); margin-bottom: 16px; }
+  .card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border-subtle); padding-top: 16px;
+  }
+  .card-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; color: var(--gold); font-weight: 500;
+  }
+  .card-price small { font-size: 11px; color: var(--smoke); display: block; margin-top: 1px; }
+  .card-action {
+    padding: 8px 18px; font-size: 12px; letter-spacing: 0.08em;
+  }
+
+  /* ── SELL SECTION ── */
+  .sell-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .sell-form { background: var(--card-bg); border: 1px solid var(--border-subtle); padding: 40px; }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; color: var(--ivory); margin-bottom: 32px;
+  }
+  .form-row { margin-bottom: 20px; }
+  .form-label {
+    display: block; font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--smoke); margin-bottom: 8px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);
+    color: var(--champagne); font-family: 'Inter', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.2s; border-radius: 1px;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+  }
+  .form-select option { background: var(--card-bg); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .upload-zone {
+    border: 1px dashed var(--border); padding: 32px;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .upload-zone:hover { border-color: var(--gold); background: rgba(201,168,76,0.03); }
+  .upload-icon { font-size: 32px; margin-bottom: 12px; color: var(--gold-dim); }
+  .upload-text { color: var(--smoke); font-size: 13px; }
+  .sell-info { }
+  .info-card {
+    background: var(--card-bg); border: 1px solid var(--border-subtle);
+    padding: 28px; margin-bottom: 20px;
+  }
+  .info-card h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 400; color: var(--gold); margin-bottom: 12px;
+  }
+  .info-card p { color: var(--smoke-light); font-size: 14px; line-height: 1.7; }
+  .process-steps { list-style: none; margin-top: 16px; }
+  .process-steps li {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px; color: var(--smoke-light);
+  }
+  .process-steps li:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--gold); min-width: 24px; margin-top: 2px;
+  }
+
+  /* ── DAILY REPORTS ── */
+  #page-reports .reports-header {
+    background: var(--deep-navy); border-bottom: 1px solid var(--border);
+    padding: 32px 48px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .reports-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 300; color: var(--ivory);
+  }
+  .report-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--smoke); margin-top: 4px;
+  }
+  .reports-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .kpi-card {
+    padding: 28px 32px; border-right: 1px solid var(--border);
+  }
+  .kpi-card:last-child { border-right: none; }
+  .kpi-label {
+    font-size: 11px; color: var(--smoke); letter-spacing: 0.18em;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .kpi-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 600; color: var(--ivory);
+  }
+  .kpi-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; margin-top: 6px;
+  }
+  .delta-up { color: #58D68D; }
+  .delta-down { color: #E74C3C; }
+
+  .reports-body { padding: 40px 48px; display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+
+  .report-section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 300; color: var(--ivory);
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* Chart bars */
+  .chart-wrap { background: var(--card-bg); border: 1px solid var(--border-subtle); padding: 24px; margin-bottom: 24px; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 160px; margin-top: 16px; }
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .bar {
+    width: 100%; border-radius: 1px 1px 0 0;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dim));
+    transition: opacity 0.2s; cursor: pointer;
+  }
+  .bar:hover { opacity: 0.8; }
+  .bar-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--smoke); }
+
+  /* Transactions table */
+  .txn-table { width: 100%; border-collapse: collapse; }
+  .txn-table th {
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--smoke); padding: 10px 16px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .txn-table td {
+    padding: 14px 16px; border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px; color: var(--champagne);
+  }
+  .txn-table tr:last-child td { border-bottom: none; }
+  .txn-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .txn-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 3px 8px; border-radius: 1px;
+  }
+  .type-sell { background: rgba(30,132,73,0.15); color: #58D68D; }
+  .type-buy { background: rgba(26,82,118,0.2); color: #7FB3D3; }
+  .type-auction { background: rgba(192,57,43,0.15); color: #E74C3C; }
+
+  /* Right column – gem category breakdown */
+  .category-list { }
+  .cat-item { padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
+  .cat-item:last-child { border-bottom: none; }
+  .cat-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .cat-name { font-size: 13px; color: var(--champagne); }
+  .cat-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--gold); }
+  .cat-bar { height: 3px; background: var(--border-subtle); border-radius: 2px; }
+  .cat-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-dim)); }
+
+  /* ── LOGIN ── */
+  #page-login {
+    display: none; min-height: 100vh; padding-top: 68px;
+    align-items: center; justify-content: center;
+  }
+  #page-login.active { display: flex; }
+  .login-wrap {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 68px); width: 100%;
+  }
+  .login-art {
+    background: var(--deep-navy);
+    border-right: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 32px; padding: 64px;
+    position: relative; overflow: hidden;
+  }
+  .login-art-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 30% 60%, rgba(201,168,76,0.07) 0%, transparent 70%);
+  }
+  .login-art-gem { position: relative; z-index: 1; animation: gem-pulse 5s ease-in-out infinite; }
+  .login-art-text { position: relative; z-index: 1; text-align: center; }
+  .login-art-text h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px; font-weight: 300; color: var(--ivory); margin-bottom: 12px;
+  }
+  .login-art-text p { color: var(--smoke); font-size: 14px; line-height: 1.7; }
+  .login-form-side {
+    display: flex; align-items: center; justify-content: center;
+    padding: 64px;
+    background: var(--obsidian);
+  }
+  .login-form-inner { width: 100%; max-width: 380px; }
+  .login-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 300; letter-spacing: 0.3em;
+    color: var(--gold); margin-bottom: 8px; text-transform: uppercase;
+  }
+  .login-subtitle { font-size: 13px; color: var(--smoke); margin-bottom: 48px; letter-spacing: 0.05em; }
+  .login-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; color: var(--ivory); margin-bottom: 32px;
+  }
+  .login-error {
+    background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.3);
+    color: #E74C3C; font-size: 13px; padding: 12px 16px;
+    margin-bottom: 20px; display: none;
+  }
+  .login-error.visible { display: block; }
+  .forgot { font-size: 12px; color: var(--smoke); text-decoration: none; float: right; }
+  .forgot:hover { color: var(--gold); }
+  .access-level {
+    display: flex; gap: 8px; margin-bottom: 24px;
+  }
+  .access-btn {
+    flex: 1; padding: 8px; font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; border-radius: 1px;
+    border: 1px solid var(--border-subtle); background: transparent;
+    color: var(--smoke); transition: all 0.2s;
+  }
+  .access-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+
+  /* ── EMPLOYEE DASHBOARD ── */
+  #page-employee { display: none; }
+  #page-employee.active { display: block; }
+  .emp-header {
+    background: var(--deep-navy); border-bottom: 1px solid var(--border);
+    padding: 24px 48px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .emp-welcome { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--ivory); }
+  .emp-badge {
+    padding: 4px 12px; font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; border-radius: 1px;
+  }
+  .badge-admin { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid var(--gold-dim); }
+  .badge-staff { background: rgba(26,82,118,0.2); color: #7FB3D3; border: 1px solid rgba(26,82,118,0.4); }
+  .emp-body { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 68px - 73px); }
+  .emp-sidebar {
+    background: var(--deep-navy); border-right: 1px solid var(--border);
+    padding: 32px 0;
+  }
+  .sidebar-section { margin-bottom: 8px; }
+  .sidebar-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--smoke-light); padding: 0 24px; margin-bottom: 8px; margin-top: 24px;
+  }
+  .sidebar-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px; color: var(--smoke-light); font-size: 13px;
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+    border-left: 2px solid transparent;
+  }
+  .sidebar-link:hover { color: var(--champagne); background: rgba(255,255,255,0.03); }
+  .sidebar-link.active { color: var(--gold); border-left-color: var(--gold); background: rgba(201,168,76,0.05); }
+  .sidebar-icon { width: 16px; text-align: center; font-size: 14px; }
+  .emp-main { padding: 40px 48px; overflow-y: auto; }
+
+  /* Employee panel views */
+  .emp-panel { display: none; }
+  .emp-panel.active { display: block; }
+  .panel-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 300; color: var(--ivory); margin-bottom: 32px;
+  }
+  .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .action-card {
+    background: var(--card-bg); border: 1px solid var(--border-subtle);
+    padding: 24px; cursor: pointer; transition: all 0.25s;
+  }
+  .action-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .action-icon { font-size: 28px; margin-bottom: 12px; }
+  .action-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--gold); margin-bottom: 6px; }
+  .action-desc { font-size: 12px; color: var(--smoke); line-height: 1.6; }
+
+  /* Inventory table */
+  .inv-table { width: 100%; border-collapse: collapse; background: var(--card-bg); border: 1px solid var(--border-subtle); }
+  .inv-table th {
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--smoke); padding: 12px 20px; text-align: left;
+    border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+  }
+  .inv-table td {
+    padding: 14px 20px; border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px; color: var(--champagne);
+  }
+  .inv-table tr:last-child td { border-bottom: none; }
+  .inv-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .status-dot {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; margin-right: 8px; vertical-align: middle;
+  }
+  .dot-active { background: #58D68D; }
+  .dot-pending { background: var(--gold); }
+  .dot-sold { background: var(--smoke); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 999;
+    padding: 14px 24px; background: var(--card-bg);
+    border: 1px solid var(--gold-dim); border-left: 3px solid var(--gold);
+    color: var(--champagne); font-size: 13px;
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.3s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 0 20px; }
+    .section { padding: 64px 24px; }
+    .sell-grid { grid-template-columns: 1fr; }
+    .reports-grid { grid-template-columns: repeat(2,1fr); }
+    .reports-body { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: repeat(2,1fr); }
+    .login-wrap { grid-template-columns: 1fr; }
+    .login-art { display: none; }
+    .emp-body { grid-template-columns: 1fr; }
+    .emp-sidebar { display: none; }
+    .action-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="logo-gem"></div>
+    PRISMA
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Marketplace</a></li>
+    <li><a onclick="showPage('home'); scrollToSell()" id="nav-sell">Sell</a></li>
+    <li><a onclick="showPage('reports')" id="nav-reports">Daily Reports</a></li>
+    <li><a onclick="showPage('login')" id="nav-portal">Employee Portal</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-outline" onclick="showToast('Wishlist feature coming soon')">♡ Wishlist</button>
+    <button class="btn-gold" onclick="showPage('home')">Browse Collection</button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: HOME / MARKETPLACE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Large background gem -->
+    <div class="hero-gem-wrap">
+      <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gRad" cx="40%" cy="30%">
+            <stop offset="0%" stop-color="#E2C97E"/>
+            <stop offset="60%" stop-color="#C9A84C"/>
+            <stop offset="100%" stop-color="#4A3A1A"/>
+          </radialGradient>
+        </defs>
+        <polygon points="210,20 380,130 380,290 210,400 40,290 40,130" fill="url(#gRad)" stroke="#C9A84C" stroke-width="0.5"/>
+        <polygon points="210,20 380,130 210,210" fill="rgba(255,220,120,0.15)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+        <polygon points="210,20 40,130 210,210" fill="rgba(100,70,20,0.2)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+        <polygon points="380,130 380,290 210,210" fill="rgba(200,150,50,0.1)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+        <polygon points="40,130 40,290 210,210" fill="rgba(180,130,40,0.15)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+        <polygon points="40,290 210,400 210,210" fill="rgba(120,90,20,0.2)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+        <polygon points="380,290 210,400 210,210" fill="rgba(160,110,30,0.15)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">Authenticated · Rare · Exceptional</div>
+      <h1 class="hero-title">Where rare <em>jewels</em><br>find their keepers</h1>
+      <p class="hero-sub">A curated exchange for authenticated gemstones and antique jewelry — every piece certified, every provenance verified.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+        <button class="btn-secondary" onclick="document.getElementById('sell-section').scrollIntoView({behavior:'smooth'})">Consign a Piece</button>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-value">2,840</span>
+        <span class="stat-label">Pieces Listed</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">$4.2M</span>
+        <span class="stat-label">Volume This Month</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">98.4%</span>
+        <span class="stat-label">Authentication Rate</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">64</span>
+        <span class="stat-label">Countries Served</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLECTION -->
+  <div class="section" id="collection">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;">
+      <div>
+        <div class="section-eyebrow">Featured Collection</div>
+        <h2 class="section-title">Authenticated Rarities</h2>
+      </div>
+      <div class="jewelry-filters">
+        <button class="filter-btn active" onclick="filterGems(this,'all')">All</button>
+        <button class="filter-btn" onclick="filterGems(this,'diamonds')">Diamonds</button>
+        <button class="filter-btn" onclick="filterGems(this,'colored')">Colored Gems</button>
+        <button class="filter-btn" onclick="filterGems(this,'antique')">Antique</button>
+        <button class="filter-btn" onclick="filterGems(this,'auction')">Auction</button>
+      </div>
+    </div>
+
+    <div class="jewelry-grid" id="jewelry-grid"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SELL -->
+  <div class="section" id="sell-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Consignment</div>
+      <h2 class="section-title">Sell Through Prisma</h2>
+      <p class="section-sub">Reach authenticated buyers worldwide. Our gemologists assess every piece at no upfront cost.</p>
+    </div>
+    <div class="sell-grid">
+      <div class="sell-form">
+        <h3 class="form-title">Submit Your Piece</h3>
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="form-label">Your Name</label>
+            <input class="form-input" type="text" placeholder="Full name">
+          </div>
+          <div class="form-row">
+            <label class="form-label">Email Address</label>
+            <input class="form-input" type="email" placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="form-label">Gem Type</label>
+            <select class="form-select">
+              <option>Select category</option>
+              <option>Diamond</option>
+              <option>Ruby</option>
+              <option>Emerald</option>
+              <option>Sapphire</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Estimated Value (USD)</label>
+            <input class="form-input" type="text" placeholder="e.g. $25,000">
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Description & Provenance</label>
+          <textarea class="form-textarea" placeholder="Describe origin, certifications, history..."></textarea>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Upload Photos</label>
+          <div class="upload-zone" onclick="showToast('Photo upload ready')">
+            <div class="upload-icon">◈</div>
+            <div class="upload-text">Drop photos here or click to browse<br><span style="font-size:11px;color:var(--smoke-light)">JPG, PNG up to 20MB each</span></div>
+          </div>
+        </div>
+        <button class="btn-gold" style="width:100%;padding:14px;" onclick="showToast('✓ Submission received — our team will contact you within 24 hours')">Submit for Assessment</button>
+      </div>
+      <div class="sell-info">
+        <div class="info-card">
+          <h4>Our Process</h4>
+          <p>From submission to sale, Prisma handles every step with care and discretion.</p>
+          <ul class="process-steps">
+            <li><span class="step-num">01</span>Submit photos and description through our secure form.</li>
+            <li><span class="step-num">02</span>A senior gemologist reviews and provides a complimentary valuation within 48 hours.</li>
+            <li><span class="step-num">03</span>You approve the listing price and terms — no obligation.</li>
+            <li><span class="step-num">04</span>Your piece is photographed, certified, and listed to 14,000+ verified buyers.</li>
+            <li><span class="step-num">05</span>Upon sale, funds are transferred within 3 business days.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h4>Commission Structure</h4>
+          <p>We charge a flat 12% commission on sale — no listing fees, no hidden costs. Pieces valued over $50,000 qualify for our concierge tier at 9%.</p>
+        </div>
+        <div class="info-card">
+          <h4>Authentication Guarantee</h4>
+          <p>Every piece is independently certified by GIA, AGL, or Gübelin before listing. Buyers receive full documentation; sellers receive peace of mind.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: DAILY REPORTS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-reports">
+  <div class="reports-header">
+    <div>
+      <div class="reports-title">Daily Market Report</div>
+      <div class="report-date" id="report-date"></div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn-outline" onclick="showToast('Report exported as PDF')">↓ Export PDF</button>
+      <button class="btn-gold" onclick="showToast('Report sent to registered emails')">✉ Send Report</button>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="reports-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Sales Today</div>
+      <div class="kpi-value">$284,400</div>
+      <div class="kpi-delta delta-up">▲ 14.3% vs yesterday</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Transactions</div>
+      <div class="kpi-value">38</div>
+      <div class="kpi-delta delta-up">▲ 5 more than average</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Sale Price</div>
+      <div class="kpi-value">$7,484</div>
+      <div class="kpi-delta delta-down">▼ 2.1% vs last week</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">New Listings</div>
+      <div class="kpi-value">12</div>
+      <div class="kpi-delta delta-up">▲ 4 new consignments</div>
+    </div>
+  </div>
+
+  <div class="reports-body">
+    <!-- Left: chart + transactions -->
+    <div>
+      <div class="chart-wrap">
+        <div class="report-section-title">7-Day Sales Volume</div>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+
+      <h3 class="report-section-title" style="margin-top:32px;">Today's Transactions</h3>
+      <table class="txn-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Buyer / Seller</th>
+          </tr>
+        </thead>
+        <tbody id="txn-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Right: category breakdown -->
+    <div>
+      <div class="chart-wrap">
+        <div class="report-section-title">Sales by Category</div>
+        <div class="category-list" id="cat-list"></div>
+      </div>
+
+      <div class="chart-wrap" style="margin-top:20px;">
+        <div class="report-section-title">Top Performers</div>
+        <table class="txn-table">
+          <thead><tr><th>Item</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr><td>Kashmir Sapphire 6.2ct</td><td style="color:var(--gold);font-family:'JetBrains Mono',monospace;">$48,000</td></tr>
+            <tr><td>Art Deco Emerald Ring</td><td style="color:var(--gold);font-family:'JetBrains Mono',monospace;">$32,500</td></tr>
+            <tr><td>Burmese Ruby 3.8ct</td><td style="color:var(--gold);font-family:'JetBrains Mono',monospace;">$28,200</td></tr>
+            <tr><td>Old Mine Diamond 4ct</td><td style="color:var(--gold);font-family:'JetBrains Mono',monospace;">$21,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: EMPLOYEE LOGIN -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="login-wrap">
+    <!-- Art side -->
+    <div class="login-art">
+      <div class="login-art-bg"></div>
+      <div class="login-art-gem">
+        <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="loginGem" cx="35%" cy="30%">
+              <stop offset="0%" stop-color="#E2C97E"/>
+              <stop offset="50%" stop-color="#C9A84C"/>
+              <stop offset="100%" stop-color="#3A2A0A"/>
+            </radialGradient>
+          </defs>
+          <polygon points="90,10 160,55 160,125 90,170 20,125 20,55" fill="url(#loginGem)" stroke="#C9A84C" stroke-width="1"/>
+          <polygon points="90,10 160,55 90,90" fill="rgba(255,220,120,0.25)" stroke="rgba(201,168,76,0.5)" stroke-width="0.5"/>
+          <polygon points="90,10 20,55 90,90" fill="rgba(60,40,10,0.3)" stroke="rgba(201,168,76,0.5)" stroke-width="0.5"/>
+          <polygon points="160,55 160,125 90,90" fill="rgba(200,150,50,0.2)" stroke="rgba(201,168,76,0.5)" stroke-width="0.5"/>
+          <polygon points="20,55 20,125 90,90" fill="rgba(180,130,40,0.25)" stroke="rgba(201,168,76,0.5)" stroke-width="0.5"/>
+          <polygon points="20,125 90,170 90,90" fill="rgba(80,55,15,0.3)" stroke="rgba(201,168,76,0.5)" stroke-width="0.5"/>
+          <polygon points="160,125 90,170 90,90" fill="rgba(140,100,25,0.25)" stroke="rgba(201,168,76,0.5)" stroke-width="0.5"/>
+        </svg>
+      </div>
+      <div class="login-art-text">
+        <h2>The Prisma Portal</h2>
+        <p>Secure access for certified<br>Prisma staff and gemologists.</p>
+      </div>
+    </div>
+
+    <!-- Form side -->
+    <div class="login-form-side">
+      <div class="login-form-inner">
+        <div class="login-logo">PRISMA</div>
+        <div class="login-subtitle">Employee Access Portal</div>
+        <div class="login-heading">Sign in to continue</div>
+
+        <div class="access-level">
+          <button class="access-btn active" onclick="setRole(this,'Staff')">Staff</button>
+          <button class="access-btn" onclick="setRole(this,'Gemologist')">Gemologist</button>
+          <button class="access-btn" onclick="setRole(this,'Admin')">Admin</button>
+        </div>
+
+        <div class="login-error" id="login-error">Invalid credentials. Please try again.</div>
+
+        <div class="form-row">
+          <label class="form-label">Employee ID</label>
+          <input class="form-input" type="text" id="login-id" placeholder="e.g. PRM-00142">
+        </div>
+        <div class="form-row" style="margin-bottom:28px;">
+          <label class="form-label">Password <a class="forgot" href="#">Forgot?</a></label>
+          <input class="form-input" type="password" id="login-pw" placeholder="••••••••••">
+        </div>
+
+        <button class="btn-gold" style="width:100%;padding:14px;font-size:14px;" onclick="doLogin()">Access Portal</button>
+
+        <p style="margin-top:24px;font-size:12px;color:var(--smoke);text-align:center;">
+          All activity is logged and monitored per Prisma security policy.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PAGE: EMPLOYEE DASHBOARD -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-employee">
+  <div class="emp-header">
+    <div>
+      <div class="emp-welcome" id="emp-welcome">Welcome back</div>
+      <div style="font-size:12px;color:var(--smoke);margin-top:2px;" id="emp-subtitle"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <span class="emp-badge badge-admin" id="emp-badge">ADMIN</span>
+      <button class="btn-outline" onclick="showPage('login')">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="emp-body">
+    <!-- Sidebar -->
+    <div class="emp-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Overview</div>
+        <a class="sidebar-link active" onclick="showPanel('dashboard',this)">
+          <span class="sidebar-icon">◈</span> Dashboard
+        </a>
+        <a class="sidebar-link" onclick="showPanel('inventory',this)">
+          <span class="sidebar-icon">◇</span> Inventory
+        </a>
+        <a class="sidebar-link" onclick="showPanel('transactions',this)">
+          <span class="sidebar-icon">↔</span> Transactions
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Operations</div>
+        <a class="sidebar-link" onclick="showPanel('consignments',this)">
+          <span class="sidebar-icon">↑</span> Consignments
+        </a>
+        <a class="sidebar-link" onclick="showPanel('reports',this)">
+          <span class="sidebar-icon">▦</span> Reports
+        </a>
+      </div>
+      <div class="sidebar-section" id="admin-section">
+        <div class="sidebar-label">Admin</div>
+        <a class="sidebar-link" onclick="showPanel('users',this)">
+          <span class="sidebar-icon">⊕</span> Manage Users
+        </a>
+        <a class="sidebar-link" onclick="showPanel('settings',this)">
+          <span class="sidebar-icon">⚙</span> Settings
+        </a>
+      </div>
+    </div>
+
+    <!-- Main panels -->
+    <div class="emp-main">
+
+      <!-- Dashboard -->
+      <div class="emp-panel active" id="panel-dashboard">
+        <h2 class="panel-heading">Dashboard</h2>
+        <div class="action-grid">
+          <div class="action-card" onclick="showPanel('inventory',null)">
+            <div class="action-icon">◇</div>
+            <div class="action-title">Manage Inventory</div>
+            <div class="action-desc">Add, edit, or delist jewelry items from the marketplace.</div>
+          </div>
+          <div class="action-card" onclick="showPanel('consignments',null)">
+            <div class="action-icon">↑</div>
+            <div class="action-title">Review Consignments</div>
+            <div class="action-desc">8 new submissions awaiting gemologist review.</div>
+          </div>
+          <div class="action-card" onclick="showPage('reports')">
+            <div class="action-icon">▦</div>
+            <div class="action-title">Today's Report</div>
+            <div class="action-desc">$284,400 in sales — 38 transactions processed.</div>
+          </div>
+          <div class="action-card" onclick="showToast('Certification queue: 3 items pending')">
+            <div class="action-icon">✓</div>
+            <div class="action-title">Certifications</div>
+            <div class="action-desc">3 pieces awaiting GIA certification upload.</div>
+          </div>
+          <div class="action-card" onclick="showToast('Opening client messaging…')">
+            <div class="action-icon">✉</div>
+            <div class="action-title">Client Messages</div>
+            <div class="action-desc">5 unread enquiries from prospective buyers.</div>
+          </div>
+          <div class="action-card" onclick="showToast('Auction module loading…')">
+            <div class="action-icon">⚖</div>
+            <div class="action-title">Live Auctions</div>
+            <div class="action-desc">2 auctions active — closes in 3h 14m.</div>
+          </div>
+        </div>
+
+        <!-- Quick KPIs -->
+        <h3 class="report-section-title">This Week at a Glance</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;">
+          <div style="background:var(--card-bg);border:1px solid var(--border-subtle);padding:20px;">
+            <div class="kpi-label">Revenue</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--ivory);">$1.24M</div>
+            <div class="kpi-delta delta-up">▲ 11% WoW</div>
+          </div>
+          <div style="background:var(--card-bg);border:1px solid var(--border-subtle);padding:20px;">
+            <div class="kpi-label">New Listings</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--ivory);">47</div>
+            <div class="kpi-delta delta-up">▲ 6 vs last week</div>
+          </div>
+          <div style="background:var(--card-bg);border:1px solid var(--border-subtle);padding:20px;">
+            <div class="kpi-label">Sell-through</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--ivory);">73%</div>
+            <div class="kpi-delta delta-up">▲ 5pts</div>
+          </div>
+          <div style="background:var(--card-bg);border:1px solid var(--border-subtle);padding:20px;">
+            <div class="kpi-label">Disputes</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--ivory);">0</div>
+            <div style="font-size:11px;color:#58D68D;margin-top:4px;">Clean week ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory -->
+      <div class="emp-panel" id="panel-inventory">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+          <h2 class="panel-heading" style="margin-bottom:0;">Inventory</h2>
+          <button class="btn-gold" onclick="showToast('New item form opened')">+ Add Item</button>
+        </div>
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Item</th><th>Category</th><th>Listed Price</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Transactions -->
+      <div class="emp-panel" id="panel-transactions">
+        <h2 class="panel-heading">All Transactions</h2>
+        <table class="txn-table">
+          <thead><tr><th>Date</th><th>Item</th><th>Type</th><th>Amount</th><th>Party</th><th>Status</th></tr></thead>
+          <tbody id="emp-txn-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Consignments -->
+      <div class="emp-panel" id="panel-consignments">
+        <h2 class="panel-heading">Pending Consignments</h2>
+        <div id="consign-list"></div>
+      </div>
+
+      <!-- Reports panel -->
+      <div class="emp-panel" id="panel-reports">
+        <h2 class="panel-heading">Reports</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="action-card" onclick="showPage('reports')">
+            <div class="action-icon">📊</div>
+            <div class="action-title">Daily Market Report</div>
+            <div class="action-desc">View today's full transaction and performance report.</div>
+          </div>
+          <div class="action-card" onclick="showToast('Weekly report generating…')">
+            <div class="action-icon">📅</div>
+            <div class="action-title">Weekly Summary</div>
+            <div class="action-desc">Aggregated 7-day performance and category breakdown.</div>
+          </div>
+          <div class="action-card" onclick="showToast('Monthly PDF report downloading…')">
+            <div class="action-icon">📁</div>
+            <div class="action-title">Monthly Archive</div>
+            <div class="action-desc">Export PDF reports for any previous month.</div>
+          </div>
+          <div class="action-card" onclick="showToast('Custom report builder opening…')">
+            <div class="action-icon">⚙</div>
+            <div class="action-title">Custom Report</div>
+            <div class="action-desc">Filter by date range, category, price band, or agent.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div class="emp-panel" id="panel-users">
+        <h2 class="panel-heading">User Management</h2>
+        <table class="inv-table">
+          <thead><tr><th>Employee ID</th><th>Name</th><th>Role</th><th>Last Login</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">PRM-00001</td>
+              <td>Layla Al-Rashid</td>
+              <td><span class="emp-badge badge-admin" style="font-size:9px;">ADMIN</span></td>
+              <td style="color:var(--smoke);">Today, 09:14</td>
+              <td><button class="btn-outline" style="font-size:11px;padding:5px 12px;" onclick="showToast('Edit user form opened')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">PRM-00012</td>
+              <td>Marcus Chen</td>
+              <td><span class="emp-badge badge-staff" style="font-size:9px;">GEMOLOGIST</span></td>
+              <td style="color:var(--smoke);">Today, 08:52</td>
+              <td><button class="btn-outline" style="font-size:11px;padding:5px 12px;" onclick="showToast('Edit user form opened')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">PRM-00028</td>
+              <td>Amara Diallo</td>
+              <td><span class="emp-badge badge-staff" style="font-size:9px;">STAFF</span></td>
+              <td style="color:var(--smoke);">Yesterday, 17:30</td>
+              <td><button class="btn-outline" style="font-size:11px;padding:5px 12px;" onclick="showToast('Edit user form opened')">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="btn-gold" style="margin-top:20px;" onclick="showToast('New employee form opened')">+ Add Employee</button>
+      </div>
+
+      <!-- Settings -->
+      <div class="emp-panel" id="panel-settings">
+        <h2 class="panel-heading">Settings</h2>
+        <div class="info-card" style="background:var(--card-bg);border:1px solid var(--border-subtle);padding:28px;margin-bottom:20px;">
+          <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);margin-bottom:16px;">Report Distribution</h4>
+          <div class="form-row"><label class="form-label">Daily Report Recipients</label>
+            <input class="form-input" type="text" value="team@prisma.com, reports@prisma.com"></div>
+          <div class="form-row"><label class="form-label">Report Send Time</label>
+            <select class="form-select"><option>18:00 — End of business</option><option>08:00 — Morning briefing</option></select></div>
+          <button class="btn-gold" onclick="showToast('Settings saved')">Save Changes</button>
+        </div>
+      </div>
+
+    </div><!-- /emp-main -->
+  </div><!-- /emp-body -->
+</div><!-- /page-employee -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+
+const gems = [
+  { name:'Kashmir Sapphire', origin:'Kashmir, India', spec:'6.2ct · AGL Certified · Unheated', price:'$48,000', cat:'colored', badge:'rare', bgColor:'#0D1B3E', gemColor:'#2E5FA3' },
+  { name:'Old Mine Diamond', origin:'Brazil, c.1890', spec:'4.0ct · Old Mine Cut · GIA VS1', price:'$21,000', cat:'diamonds', badge:'antique', bgColor:'#1A1A2E', gemColor:'#D4E8FF' },
+  { name:'Burmese Ruby', origin:'Mogok, Myanmar', spec:'3.8ct · Pigeon Blood · GRS Cert.', price:'$28,200', cat:'colored', badge:'rare', bgColor:'#2E0D0D', gemColor:'#C0392B' },
+  { name:'Art Deco Emerald Ring', origin:'Colombia · 1920s', spec:'Platinum Setting · 2.4ct · GIA', price:'$32,500', cat:'antique', badge:'new', bgColor:'#0D2E1A', gemColor:'#1E8449' },
+  { name:'Padparadscha Sapphire', origin:'Sri Lanka', spec:'2.1ct · Lotus Pink-Orange · GRS', price:'$14,800', cat:'colored', badge:'rare', bgColor:'#2E1A0D', gemColor:'#E87040' },
+  { name:'Rose Cut Diamond Brooch', origin:'Victorian, c.1875', spec:'Silver gilt · Rose Cut · 1.8ct total', price:'$8,400', cat:'antique', badge:'antique', bgColor:'#1A1A1A', gemColor:'#C8C8D8' },
+  { name:'Colombian Emerald', origin:'Muzo, Colombia', spec:'5.1ct · Natural · AGL Minor', price:'$38,000', cat:'colored', badge:'auction', bgColor:'#0A2E16', gemColor:'#27AE60' },
+  { name:'Fancy Yellow Diamond', origin:'South Africa', spec:'3.2ct · Fancy Intense Yellow · GIA', price:'$19,500', cat:'diamonds', badge:'new', bgColor:'#2E2800', gemColor:'#F4C430' },
+];
+
+const txns = [
+  { time:'09:14', item:'Kashmir Sapphire 6.2ct', cat:'Sapphire', type:'sell', amount:'$48,000', party:'Private Collector' },
+  { time:'10:02', item:'Art Deco Ring c.1920', cat:'Antique', type:'buy', amount:'$12,500', party:'Farrukh A.' },
+  { time:'11:38', item:'Burmese Ruby 3.8ct', cat:'Ruby', type:'auction', amount:'$28,200', party:'Online Auction' },
+  { time:'12:15', item:'Colombian Emerald 5.1ct', cat:'Emerald', type:'sell', amount:'$38,000', party:'Geneva Gallery' },
+  { time:'13:44', item:'Rose Cut Diamond Brooch', cat:'Antique', type:'sell', amount:'$8,400', party:'Cairo Dealer' },
+  { time:'14:22', item:'Padparadscha 2.1ct', cat:'Sapphire', type:'auction', amount:'$14,800', party:'Online Auction' },
+  { time:'15:09', item:'Fancy Yellow Diamond', cat:'Diamond', type:'sell', amount:'$19,500', party:'Private Buyer' },
+  { time:'16:30', item:'Old Mine Diamond 4ct', cat:'Diamond', type:'buy', amount:'$21,000', party:'Estate Purchase' },
+];
+
+const barData = [
+  { day:'Mon', val:180 }, { day:'Tue', val:220 }, { day:'Wed', val:160 },
+  { day:'Thu', val:310 }, { day:'Fri', val:270 }, { day:'Sat', val:390 }, { day:'Sun', val:284 },
+];
+
+const catData = [
+  { name:'Diamonds', pct:38, val:'$108,000' },
+  { name:'Sapphires', pct:29, val:'$82,400' },
+  { name:'Emeralds', pct:18, val:'$51,200' },
+  { name:'Rubies', pct:10, val:'$28,400' },
+  { name:'Antique', pct:5, val:'$14,400' },
+];
+
+const inventory = [
+  { id:'PRM-4821', name:'Kashmir Sapphire 6.2ct', cat:'Sapphire', price:'$48,000', status:'active' },
+  { id:'PRM-4820', name:'Burmese Ruby 3.8ct', cat:'Ruby', price:'$28,200', status:'pending' },
+  { id:'PRM-4819', name:'Colombian Emerald 5.1ct', cat:'Emerald', price:'$38,000', status:'active' },
+  { id:'PRM-4818', name:'Old Mine Diamond 4ct', cat:'Diamond', price:'$21,000', status:'sold' },
+  { id:'PRM-4817', name:'Padparadscha 2.1ct', cat:'Sapphire', price:'$14,800', status:'active' },
+  { id:'PRM-4816', name:'Rose Cut Brooch', cat:'Antique', price:'$8,400', status:'sold' },
+];
+
+const consignments = [
+  { name:'Helena V.', item:'Unheated Ceylon Sapphire ~4ct', est:'$18,000–22,000', received:'Today' },
+  { name:'James O.', item:'Victorian Diamond Parure', est:'$35,000–50,000', received:'Yesterday' },
+  { name:'Mia K.', item:'Columbian Emerald Ring, 1930s', est:'$12,000–16,000', received:'2 days ago' },
+];
+
+// ── RENDER ─────────────────────────────────────────────────
+
+function gemSVG(color, size=80) {
+  const s = size;
+  const cx = s/2, cy = s/2;
+  const pts = [cx+','+0, (s*0.9)+','+(cy*0.7), (s*0.9)+','+(cy*1.3), cx+','+s, (s*0.1)+','+(cy*1.3), (s*0.1)+','+(cy*0.7)];
+  const pStr = pts.join(' ');
+  return `<svg class="gem-svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="g${Math.random().toString(36).slice(2)}" cx="35%" cy="30%"><stop offset="0%" stop-color="${lighten(color)}"/><stop offset="60%" stop-color="${color}"/><stop offset="100%" stop-color="${darken(color)}"/></radialGradient></defs>
+    <polygon points="${pStr}" fill="url(#g${Math.random().toString(36).slice(2)})" stroke="${color}" stroke-width="1"/>
+    <polygon points="${cx},0 ${s*0.9},${cy*0.7} ${cx},${cy}" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+    <polygon points="${cx},0 ${s*0.1},${cy*0.7} ${cx},${cy}" fill="rgba(0,0,0,0.15)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+  </svg>`;
+}
+function lighten(hex){ return hex; } // simplified
+function darken(hex){ return hex.replace(/[0-9A-F]/gi, c => Math.max(0,parseInt(c,16)-4).toString(16)); }
+
+function renderJewelry(filter='all') {
+  const grid = document.getElementById('jewelry-grid');
+  const filtered = filter === 'all' ? gems : gems.filter(g => g.cat === filter || g.badge === filter);
+  grid.innerHTML = filtered.map(g => `
+    <div class="jewelry-card" onclick="showToast('Viewing ${g.name} — ${g.price}')">
+      <div class="card-gem-preview" style="background:${g.bgColor};">
+        ${gemSVG(g.gemColor, 90)}
+        <span class="card-badge badge-${g.badge}">${g.badge.toUpperCase()}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-origin">${g.origin}</div>
+        <div class="card-name">${g.name}</div>
+        <div class="card-spec">${g.spec}</div>
+        <div class="card-footer">
+          <div class="card-price">${g.price}<small>+ 3% buyer's premium</small></div>
+          <button class="btn-gold card-action" onclick="event.stopPropagation();showToast('Added to cart: ${g.name}')">Buy</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterGems(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderJewelry(filter);
+}
+
+function renderReports() {
+  const now = new Date();
+  document.getElementById('report-date').textContent =
+    now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) + ' · Generated ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+  const maxVal = Math.max(...barData.map(d=>d.val));
+  document.getElementById('bar-chart').innerHTML = barData.map(d => `
+    <div class="bar-group">
+      <div class="bar" style="height:${(d.val/maxVal)*140}px" title="$${d.val}k"></div>
+      <span class="bar-label">${d.day}</span>
+    </div>`).join('');
+
+  document.getElementById('txn-tbody').innerHTML = txns.map(t => `
+    <tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--smoke);">${t.time}</td>
+      <td>${t.item}</td>
+      <td style="color:var(--smoke);">${t.cat}</td>
+      <td><span class="txn-type type-${t.type}">${t.type.toUpperCase()}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--gold);">${t.amount}</td>
+      <td style="color:var(--smoke);">${t.party}</td>
+    </tr>`).join('');
+
+  document.getElementById('cat-list').innerHTML = catData.map(c => `
+    <div class="cat-item">
+      <div class="cat-header"><span class="cat-name">${c.name}</span><span class="cat-val">${c.val}</span></div>
+      <div class="cat-bar"><div class="cat-bar-fill" style="width:${c.pct}%"></div></div>
+    </div>`).join('');
+}
+
+function renderInventory() {
+  document.getElementById('inv-tbody').innerHTML = inventory.map(i => `
+    <tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--smoke);">${i.id}</td>
+      <td>${i.name}</td>
+      <td style="color:var(--smoke);">${i.cat}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--gold);">${i.price}</td>
+      <td><span class="status-dot dot-${i.status}"></span>${i.status.charAt(0).toUpperCase()+i.status.slice(1)}</td>
+      <td style="display:flex;gap:8px;">
+        <button class="btn-outline" style="font-size:11px;padding:5px 12px;" onclick="showToast('Editing ${i.name}')">Edit</button>
+        ${i.status!=='sold'?`<button class="btn-outline" style="font-size:11px;padding:5px 12px;border-color:rgba(192,57,43,0.3);color:#E74C3C;" onclick="showToast('${i.name} delisted')">Delist</button>`:''}
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('emp-txn-tbody').innerHTML = txns.map(t => `
+    <tr>
+      <td style="color:var(--smoke);">Jun 13, ${t.time}</td>
+      <td>${t.item}</td>
+      <td><span class="txn-type type-${t.type}">${t.type.toUpperCase()}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--gold);">${t.amount}</td>
+      <td style="color:var(--smoke);">${t.party}</td>
+      <td style="color:#58D68D;font-size:12px;">Completed</td>
+    </tr>`).join('');
+
+  document.getElementById('consign-list').innerHTML = consignments.map(c => `
+    <div style="background:var(--card-bg);border:1px solid var(--border-subtle);padding:24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ivory);margin-bottom:4px;">${c.item}</div>
+        <div style="font-size:13px;color:var(--smoke);">From: ${c.name} · Received: ${c.received} · Est. ${c.est}</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-gold" style="font-size:12px;" onclick="showToast('Approving ${c.item}…')">Approve</button>
+        <button class="btn-outline" style="font-size:12px;" onclick="showToast('Returning ${c.item}')">Decline</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── PARTICLES ─────────────────────────────────────────────
+
+function createParticles() {
+  const p = document.getElementById('particles');
+  if (!p) return;
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    const size = Math.random() * 6 + 3;
+    el.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*12+8}s;
+      animation-delay:${Math.random()*10}s;
+      clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);
+    `;
+    p.appendChild(el);
+  }
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+
+let currentRole = 'Staff';
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const map = {home:'nav-home', reports:'nav-reports', login:'nav-portal', employee:'nav-portal'};
+  if (map[id]) document.getElementById(map[id])?.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function scrollToSell() {
+  setTimeout(() => document.getElementById('sell-section')?.scrollIntoView({behavior:'smooth'}), 100);
+}
+
+function showPanel(id, linkEl) {
+  document.querySelectorAll('.emp-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if (linkEl) {
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    linkEl.classList.add('active');
+  }
+}
+
+function setRole(btn, role) {
+  currentRole = role;
+  document.querySelectorAll('.access-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value.trim();
+  const err = document.getElementById('login-error');
+
+  // Demo: any non-empty credentials work
+  if (!id || !pw) { err.classList.add('visible'); return; }
+  err.classList.remove('visible');
+
+  // Set employee state
+  document.getElementById('emp-welcome').textContent = `Welcome back, ${currentRole === 'Admin' ? 'Admin' : 'Team'}`;
+  document.getElementById('emp-subtitle').textContent = `Signed in as ${id} · ${currentRole} · ${new Date().toLocaleString()}`;
+  const badge = document.getElementById('emp-badge');
+  badge.textContent = currentRole.toUpperCase();
+  badge.className = 'emp-badge ' + (currentRole === 'Admin' ? 'badge-admin' : 'badge-staff');
+  document.getElementById('admin-section').style.display = currentRole === 'Admin' ? 'block' : 'none';
+
+  renderInventory();
+  showPage('employee');
+  showPanel('dashboard', null);
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.querySelector('.sidebar-link').classList.add('active');
+  showToast('✓ Signed in successfully');
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+
+renderJewelry();
+renderReports();
+createParticles();
+</script>
+</body>
+</html>
